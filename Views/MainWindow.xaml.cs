@@ -21,10 +21,22 @@ namespace VoidCommand.Views
             ViewModel = new MainViewModel(new WpfSoundService());
             DataContext = ViewModel;
         }
+        private void ExitButton_Click(object sender, System.Windows.RoutedEventArgs e)
+        {
+            Close();
+        }
 
         private void Window_PreviewKeyDown(object sender, KeyEventArgs e)
         {
-            // Проверяем сочетание Alt + Enter
+            // F3 — закрыть игру
+            if (e.Key == Key.F3)
+            {
+                e.Handled = true;
+                Close();
+                return;
+            }
+
+            // Alt + Enter — переключить полноэкранный режим
             bool isAltEnter =
                 (e.Key == Key.System && e.SystemKey == Key.Enter) ||
                 (e.Key == Key.Enter &&
@@ -34,8 +46,6 @@ namespace VoidCommand.Views
                 return;
 
             ToggleFullscreen();
-
-            // Не передаём нажатие другим обработчикам
             e.Handled = true;
         }
 
