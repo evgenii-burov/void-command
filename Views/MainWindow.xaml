@@ -5,7 +5,9 @@
         xmlns:rxui="http://reactiveui.net"
         xmlns:vm="clr-namespace:VoidCommand.ViewModels"
         Title="VOID COMMAND — бой в пустоте" Width="1560" Height="940" MinWidth="1200" MinHeight="740"
-        Background="{StaticResource Bg}" WindowStartupLocation="CenterScreen">
+        Background="{StaticResource Bg}"
+        WindowStartupLocation="CenterScreen"
+        PreviewKeyDown="Window_PreviewKeyDown">
 
     <!-- Горячие клавиши: Enter — подтвердить манёвр, Esc — сбросить выбор, N — следующий корабль,
          Space — конец хода, F2 — новая игра -->
