@@ -5,7 +5,10 @@
         xmlns:rxui="http://reactiveui.net"
         xmlns:vm="clr-namespace:VoidCommand.ViewModels"
         Title="VOID COMMAND — бой в пустоте" Width="1560" Height="940" MinWidth="1200" MinHeight="740"
-        Background="{StaticResource Bg}" WindowStartupLocation="CenterScreen">
+        Background="{StaticResource Bg}"
+        Loaded="Window_Loaded"
+        WindowStartupLocation="CenterScreen"
+        PreviewKeyDown="Window_PreviewKeyDown">
 
     <!-- Горячие клавиши: Enter — подтвердить манёвр, Esc — сбросить выбор, N — следующий корабль,
          Space — конец хода, F2 — новая игра -->
@@ -185,9 +188,12 @@
                     <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
                         <TextBlock Text="{Binding ResultText}" Style="{StaticResource Title}" FontSize="40"
                                    TextAlignment="Center" TextWrapping="Wrap"/>
-                        <Button Content="НОВЫЙ БОЙ (F2)" Command="{Binding NewGameCommand}"
-                                Style="{StaticResource BrassButton}" FontSize="16" Padding="24,10" Margin="0,24,0,0"
-                                HorizontalAlignment="Center"/>
+                        <Button Content="Новая игра (F2)"
+                            Command="{Binding NewGameCommand}"
+                            Style="{StaticResource BrassButton}"
+                            Margin="0,8,0,0"/>
+
+                       
                     </StackPanel>
                 </Border>
             </Grid>
@@ -346,6 +352,10 @@
                         </ScrollViewer>
                         <Button Content="Новая игра (F2)" Command="{Binding NewGameCommand}"
                                 Style="{StaticResource BrassButton}" Margin="0,8,0,0"/>
+                        <Button Content="Выход из игры (F3)"
+                                 Click="ExitButton_Click"
+                                 Style="{StaticResource BrassButton}"
+                                 Margin="0,5,0,0"/>
                     </StackPanel>
                 </Border>
 
