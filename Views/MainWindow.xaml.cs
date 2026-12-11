@@ -49,6 +49,11 @@ namespace VoidCommand.Views
             e.Handled = true;
         }
 
+        private void Window_Loaded(object sender, RoutedEventArgs e)
+        {
+            ToggleFullscreen();
+        }
+
         private void ToggleFullscreen()
         {
             if (!_isFullscreen)
