@@ -5,11 +5,11 @@
     <Application.Resources>
 
         <!-- Палитра: мрачная готика Империума — чёрный космос, латунь, кость -->
-        <SolidColorBrush x:Key="Bg" Color="#0A0C12"/>
-        <SolidColorBrush x:Key="Panel" Color="#141823"/>
+        <SolidColorBrush x:Key="Bg" Color="#070A12"/>
+        <SolidColorBrush x:Key="Panel" Color="#CC121A2B"/>
         <SolidColorBrush x:Key="PanelEdge" Color="#2A3040"/>
-        <SolidColorBrush x:Key="Brass" Color="#C9A227"/>
-        <SolidColorBrush x:Key="Ink" Color="#DDD6C2"/>
+        <SolidColorBrush x:Key="Brass" Color="#F2C96D"/>
+        <SolidColorBrush x:Key="Ink" Color="#E8EEF7"/>
         <SolidColorBrush x:Key="Dim" Color="#8A8574"/>
         <SolidColorBrush x:Key="HullBar" Color="#B8452F"/>
         <SolidColorBrush x:Key="ShieldBar" Color="#4C8BD9"/>
@@ -19,12 +19,12 @@
         <!-- Текстовые стили -->
         <Style x:Key="Title" TargetType="TextBlock">
             <Setter Property="Foreground" Value="{StaticResource Brass}"/>
-            <Setter Property="FontFamily" Value="Georgia"/>
+            <Setter Property="FontFamily" Value="Bahnschrift, Segoe UI"/>
             <Setter Property="FontWeight" Value="Bold"/>
         </Style>
         <Style x:Key="Body" TargetType="TextBlock">
             <Setter Property="Foreground" Value="{StaticResource Ink}"/>
-            <Setter Property="FontFamily" Value="Segoe UI"/>
+            <Setter Property="FontFamily" Value="Bahnschrift, Segoe UI"/>
             <Setter Property="TextWrapping" Value="Wrap"/>
         </Style>
         <Style x:Key="Caption" TargetType="TextBlock" BasedOn="{StaticResource Body}">
@@ -32,14 +32,26 @@
             <Setter Property="FontSize" Value="11"/>
         </Style>
 
-        <!-- Латунная кнопка -->
+        <!-- Тонкие скруглённые полоски прочности -->
+        <Style TargetType="ProgressBar">
+            <Setter Property="Template"><Setter.Value>
+                <ControlTemplate TargetType="ProgressBar">
+                    <Grid>
+                        <Border x:Name="PART_Track" CornerRadius="4" Background="{TemplateBinding Background}"/>
+                        <Border x:Name="PART_Indicator" CornerRadius="4" Background="{TemplateBinding Foreground}" HorizontalAlignment="Left"/>
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value></Setter>
+        </Style>
+
+        <!-- Основная кнопка -->
         <Style x:Key="BrassButton" TargetType="Button">
             <Setter Property="Foreground" Value="{StaticResource Ink}"/>
-            <Setter Property="Background" Value="#1B2132"/>
-            <Setter Property="BorderBrush" Value="{StaticResource Brass}"/>
+            <Setter Property="Background" Value="#CC17233A"/>
+            <Setter Property="BorderBrush" Value="#554CC9F0"/>
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="Padding" Value="10,6"/>
-            <Setter Property="FontFamily" Value="Segoe UI Semibold"/>
+            <Setter Property="FontFamily" Value="Bahnschrift SemiBold, Segoe UI"/>
             <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="Focusable" Value="False"/>
             <Setter Property="Template">
@@ -48,13 +60,15 @@
                         <Border x:Name="Bd" Background="{TemplateBinding Background}"
                                 BorderBrush="{TemplateBinding BorderBrush}"
                                 BorderThickness="{TemplateBinding BorderThickness}"
-                                CornerRadius="2" Padding="{TemplateBinding Padding}">
+                                CornerRadius="12" Padding="{TemplateBinding Padding}">
                             <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
                                               VerticalAlignment="Center"/>
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Bd" Property="Background" Value="#2A3350"/>
+                                <Setter TargetName="Bd" Property="Background" Value="#EE1F4A6B"/>
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="#FF4CC9F0"/>
+                                <Setter TargetName="Bd" Property="Effect"><Setter.Value><DropShadowEffect Color="#4CC9F0" BlurRadius="18" ShadowDepth="0"/></Setter.Value></Setter>
                             </Trigger>
                             <Trigger Property="IsEnabled" Value="False">
                                 <Setter Property="Opacity" Value="0.38"/>
@@ -83,49 +97,26 @@
         <!-- Клетка поля боя: вид зависит от Kind
              (пусто / астероид / обязательный прямой участок / прямо / плавный поворот / выбрано) -->
         <Style x:Key="CellButton" TargetType="Button">
-            <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="Focusable" Value="False"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
-                        <Grid>
-                            <Border x:Name="Bd" Background="Transparent" BorderBrush="#161C2A" BorderThickness="0.5"/>
-                            <Ellipse x:Name="Rock" Margin="2" Fill="#4B4A45" Stroke="#8A8474" StrokeThickness="1.2"
-                                     Visibility="Collapsed" Opacity="{Binding AsteroidOpacity}"/>
-                            <Ellipse x:Name="Crater" Width="6" Height="6" Fill="#35342F" Visibility="Collapsed"
-                                     HorizontalAlignment="Left" VerticalAlignment="Top" Margin="8,7,0,0"
-                                     Opacity="{Binding AsteroidOpacity}"/>
-                        </Grid>
+                        <Border x:Name="b" Background="Transparent" BorderBrush="#184CC9F0" BorderThickness="0.5" CornerRadius="5"/>
                         <ControlTemplate.Triggers>
-                            <DataTrigger Binding="{Binding Kind}" Value="Asteroid">
-                                <Setter TargetName="Rock" Property="Visibility" Value="Visible"/>
-                                <Setter TargetName="Crater" Property="Visibility" Value="Visible"/>
-                            </DataTrigger>
-                            <DataTrigger Binding="{Binding Kind}" Value="Forced">
-                                <Setter TargetName="Bd" Property="Background" Value="#55D9473A"/>
-                                <Setter TargetName="Bd" Property="BorderBrush" Value="#D9473A"/>
-                            </DataTrigger>
                             <DataTrigger Binding="{Binding Kind}" Value="Option">
-                                <Setter TargetName="Bd" Property="Background" Value="#55C9A227"/>
-                                <Setter TargetName="Bd" Property="BorderBrush" Value="#C9A227"/>
-                            </DataTrigger>
-                            <DataTrigger Binding="{Binding Kind}" Value="Curve">
-                                <Setter TargetName="Bd" Property="Background" Value="#553FC8FF"/>
-                                <Setter TargetName="Bd" Property="BorderBrush" Value="#3FC8FF"/>
+                                <Setter TargetName="b" Property="Background" Value="#3330E0C0"/>
+                                <Setter TargetName="b" Property="BorderBrush" Value="#AA4CF0D0"/>
                             </DataTrigger>
                             <DataTrigger Binding="{Binding Kind}" Value="Selected">
-                                <Setter TargetName="Bd" Property="Background" Value="#C0FFF2C0"/>
-                                <Setter TargetName="Bd" Property="BorderBrush" Value="#FFFFFF"/>
-                                <Setter TargetName="Bd" Property="BorderThickness" Value="2"/>
+                                <Setter TargetName="b" Property="Background" Value="#CCFFD84A"/>
                             </DataTrigger>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Bd" Property="BorderBrush" Value="#C9A227"/>
+                                <Setter TargetName="b" Property="BorderThickness" Value="2"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
                 </Setter.Value>
             </Setter>
         </Style>
-
     </Application.Resources>
 </Application>
