@@ -4,6 +4,7 @@
 //  обновляется автоматически через привязки XAML.
 // ============================================================================
 using System;
+using System.Linq;
 using System.Reactive;
 using System.Threading.Tasks;
 using ReactiveUI;
@@ -12,7 +13,7 @@ using VoidCommand.Models;
 namespace VoidCommand.ViewModels
 {
     /// <summary>Вид клетки: определяет подсветку на поле боя.</summary>
-    public enum CellKind { Empty, Asteroid, Forced, Option, Curve, Selected }
+    public enum CellKind { Empty, Forced, Option, Selected }
 
     /// <summary>Цвета секторов обстрела по борту (общие для поля и кнопок орудий).</summary>
     public static class ArcColors
@@ -48,12 +49,6 @@ namespace VoidCommand.ViewModels
         public int Y { get; }
         public CellViewModel(int x, int y) { X = x; Y = y; }
 
-        bool _isAsteroid;
-        public bool IsAsteroid { get => _isAsteroid; set => this.RaiseAndSetIfChanged(ref _isAsteroid, value); }
-
-        double _asteroidOpacity = 1.0;      // чем больше повреждён астероид, тем он бледнее
-        public double AsteroidOpacity { get => _asteroidOpacity; set => this.RaiseAndSetIfChanged(ref _asteroidOpacity, value); }
-
         CellKind _kind;
         public CellKind Kind { get => _kind; set => this.RaiseAndSetIfChanged(ref _kind, value); }
     }
@@ -79,10 +74,16 @@ namespace VoidCommand.ViewModels
             Name = Model.Name; ClassName = Model.ClassName;
             Heading = Model.Heading; X = Model.X; Y = Model.Y;
             Hull = Model.Hull; MaxHull = Model.MaxHull; IsAlive = Model.IsAlive;
-            ShieldText = $"Щиты: нос {Model.Shields[(int)Arc.Prow]} · прав. {Model.Shields[(int)Arc.Starboard]} · корма {Model.Shields[(int)Arc.Aft]} · лев. {Model.Shields[(int)Arc.Port]}";
-            SpeedText = $"прямо {Model.MinStraight}–{Model.MaxStraight} кл.";
+            ShieldText = $"ЩИТ {Model.Shields.Sum()}";
+            Shield = Model.Shields.Sum(); MaxShield = Model.MaxShield * 4;
+            foreach (var n in new[] { nameof(Shield), nameof(MaxShield), nameof(ShieldText) }) this.RaisePropertyChanged(n);
         }
 
+        public int Shield { get; private set; }
+        public int MaxShield { get; private set; }
+        public double RingLeft => (IconWidth - 56) / 2;
+        public double RingTop => (IconHeight - 56) / 2;
+        public double HudLeft => (IconWidth - 72) / 2;
         public int Owner { get; private set; }
         public bool IsFlagship { get; private set; }
         public string Label { get; private set; }
@@ -92,10 +93,7 @@ namespace VoidCommand.ViewModels
 
         string _name; public string Name { get => _name; set => this.RaiseAndSetIfChanged(ref _name, value); }
         string _className; public string ClassName { get => _className; set => this.RaiseAndSetIfChanged(ref _className, value); }
-        string _speedText; public string SpeedText { get => _speedText; set => this.RaiseAndSetIfChanged(ref _speedText, value); }
-        string _shieldText; public string ShieldText { get => _shieldText; set => this.RaiseAndSetIfChanged(ref _shieldText, value); }
-        string _stateText = ""; public string StateText { get => _stateText; set => this.RaiseAndSetIfChanged(ref _stateText, value); }
-
+        public string ShieldText { get; private set; }
         int _x, _y, _heading;
         public int X { get => _x; set { this.RaiseAndSetIfChanged(ref _x, value); NotifyGeometry(); } }
         public int Y { get => _y; set { this.RaiseAndSetIfChanged(ref _y, value); NotifyGeometry(); } }
@@ -111,24 +109,8 @@ namespace VoidCommand.ViewModels
 
         bool _isAlive = true;
         public bool IsAlive { get => _isAlive; set => this.RaiseAndSetIfChanged(ref _isAlive, value); }
-        bool _isActive;     // корабль игрока, чей сейчас ход
-        public bool IsActive { get => _isActive; set => this.RaiseAndSetIfChanged(ref _isActive, value); }
-        bool _isSelected;   // выбранный для приказов
+        bool _isSelected;   // корабль, чья очередь
         public bool IsSelected { get => _isSelected; set => this.RaiseAndSetIfChanged(ref _isSelected, value); }
-        bool _isTarget;     // выбранная цель
-        public bool IsTarget { get => _isTarget; set => this.RaiseAndSetIfChanged(ref _isTarget, value); }
-    }
-
-    /// <summary>Кольцо-метка на поле (выбранный корабль / цель). Центрируется по пикселям.</summary>
-    public sealed class MarkViewModel : ReactiveObject
-    {
-        bool _isVisible; public bool IsVisible { get => _isVisible; set => this.RaiseAndSetIfChanged(ref _isVisible, value); }
-        double _cx, _cy;
-        public double CenterX { get => _cx; set { this.RaiseAndSetIfChanged(ref _cx, value); this.RaisePropertyChanged(nameof(PixelX)); } }
-        public double CenterY { get => _cy; set { this.RaiseAndSetIfChanged(ref _cy, value); this.RaisePropertyChanged(nameof(PixelY)); } }
-        double _size = 40; public double Size { get => _size; set { this.RaiseAndSetIfChanged(ref _size, value); this.RaisePropertyChanged(nameof(PixelX)); this.RaisePropertyChanged(nameof(PixelY)); } }
-        public double PixelX => CenterX - Size / 2;
-        public double PixelY => CenterY - Size / 2;
     }
 
     /// <summary>«Призрак» корабля — предпросмотр позиции и курса после манёвра.</summary>
@@ -155,14 +137,27 @@ namespace VoidCommand.ViewModels
         }
     }
 
-    /// <summary>Треугольный сектор обстрела одного орудия (многоугольник на поле).</summary>
+    /// <summary>Сектор обстрела орудия.</summary>
     public sealed class SectorViewModel
     {
         public string Points { get; set; }
         public string Fill { get; set; }
         public string Stroke { get; set; }
         public double Opacity { get; set; }
-        public string Name { get; set; }
+    }
+
+    /// <summary>Линия огня с подписью шанса попадания.</summary>
+    public sealed class AimViewModel
+    {
+        public double X1 { get; set; }
+        public double Y1 { get; set; }
+        public double X2 { get; set; }
+        public double Y2 { get; set; }
+        public double LabelX => X1 + (X2 - X1) * 0.7 - 22;
+        public double LabelY => Y1 + (Y2 - Y1) * 0.7 - 12;
+        public string Text { get; set; }
+        public string Color { get; set; }
+        public System.Windows.Media.DoubleCollection Dash { get; set; }
     }
 
     public sealed class BeamViewModel
@@ -183,50 +178,16 @@ namespace VoidCommand.ViewModels
         public double Opacity { get; set; }
     }
 
-    public sealed class WeaponViewModel : ReactiveObject
+    /// <summary>Значок орудия в нижней панели: горит, если орудие достаёт до врага.</summary>
+    public sealed class WeaponViewModel
     {
-        public Ship Ship { get; }
-        public Weapon Model { get; }
-        public string Name => Model.Name;
-        public string Detail { get; }
-        public string ColorHex { get; }              // цвет сектора этого орудия на поле
-        public ReactiveCommand<Unit, Unit> FireCommand { get; }
-
-        public WeaponViewModel(Ship ship, Weapon model, Func<WeaponViewModel, Task> fire)
-        {
-            Ship = ship;
-            Model = model;
-            ColorHex = ArcColors.Stroke(model.Arc);
-            Detail = $"{ArcName(model.Arc)} · сектор {model.HalfDeg * 2:0}° · дальность {model.Range} · урон {model.Damage} · точность {model.Accuracy}%"
-                     + (model.PierceShields ? " · пробивает щиты" : "");
-            // Кнопка «Огонь» активна только когда CanFire == true (правила игры соблюдаются на уровне команды).
-            FireCommand = ReactiveCommand.CreateFromTask(() => fire(this), this.WhenAnyValue(x => x.CanFire));
-        }
-
-        bool _canFire; public bool CanFire { get => _canFire; private set => this.RaiseAndSetIfChanged(ref _canFire, value); }
-        string _statusText = ""; public string StatusText { get => _statusText; private set => this.RaiseAndSetIfChanged(ref _statusText, value); }
-
-        public void Update(WeaponStatus status, bool blocked)
-        {
-            StatusText = status switch
-            {
-                WeaponStatus.Ready => "ГОТОВО К ОГНЮ",
-                WeaponStatus.OutOfArc => "цель вне сектора обстрела",
-                WeaponStatus.OutOfRange => "цель вне дальности",
-                WeaponStatus.NoLineOfFire => "линия огня закрыта астероидом",
-                WeaponStatus.Used => "уже стреляло в этом ходу",
-                WeaponStatus.NoTarget => "цель не выбрана",
-                _ => "сейчас не ваш ход",
-            };
-            CanFire = status == WeaponStatus.Ready && !blocked;
-        }
-
+        public string Side { get; set; }
+        public string ColorHex { get; set; }
+        public double Opacity { get; set; }
+        public int Damage { get; set; }
         public static string ArcName(Arc a) => a switch
         {
-            Arc.Prow => "нос",
-            Arc.Starboard => "правый борт",
-            Arc.Aft => "корма",
-            _ => "левый борт",
+            Arc.Prow => "НОС", Arc.Starboard => "ПРАВ", Arc.Aft => "КОРМА", _ => "ЛЕВ",
         };
     }
 }
