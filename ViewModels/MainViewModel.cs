@@ -34,6 +34,8 @@ namespace VoidCommand.ViewModels
 
         public List<CellViewModel> Cells { get; } = new List<CellViewModel>();
         public ShipViewModel[] Ships { get; }
+        public IEnumerable<ShipViewModel> LeftFleet => Ships.Take(3);
+        public IEnumerable<ShipViewModel> RightFleet => Ships.Skip(3);
         public GhostViewModel Ghost { get; } = new GhostViewModel();
         public ObservableCollection<SectorViewModel> Sectors { get; } = new ObservableCollection<SectorViewModel>();
         bool _moving, _firing;

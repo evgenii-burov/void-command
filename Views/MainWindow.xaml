@@ -19,23 +19,16 @@
         <KeyBinding Key="F2" Command="{Binding NewGameCommand}"/>
     </Window.InputBindings>
 
-    <Grid Margin="8">
-<Grid.Resources><Style TargetType="Viewbox"><Setter Property="Margin" Value="0,6"/></Style></Grid.Resources>
-<Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
-<Border HorizontalAlignment="Center" CornerRadius="18" Padding="36,6" Background="{StaticResource Panel}" BorderBrush="#554CC9F0" BorderThickness="1">
-<StackPanel>
-<TextBlock Text="{Binding TurnText}" Style="{StaticResource Title}" FontSize="26" HorizontalAlignment="Center"/>
-<TextBlock Text="{Binding PhaseText}" Style="{StaticResource Title}" FontSize="22" HorizontalAlignment="Center"/>
-<TextBlock Text="{Binding Status}" Style="{StaticResource Body}" FontSize="22" HorizontalAlignment="Center"/>
-</StackPanel></Border>
-<Viewbox Grid.Row="1"><Grid Width="1120" Height="672" Background="#0B0812" ClipToBounds="True">
+    <Grid>
+<Grid.RowDefinitions><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+<Viewbox><Grid Width="1428" Height="672" Background="#0B0812" ClipToBounds="True">
 <Rectangle IsHitTestVisible="False"><Rectangle.Fill><RadialGradientBrush Center="0.3,0.3" GradientOrigin="0.3,0.3" RadiusX="0.6" RadiusY="0.6"><GradientStop Color="#995B2A78" Offset="0"/><GradientStop Color="#005B2A78" Offset="1"/></RadialGradientBrush></Rectangle.Fill></Rectangle>
 <Rectangle IsHitTestVisible="False"><Rectangle.Fill><RadialGradientBrush Center="0.85,0.75" GradientOrigin="0.85,0.75" RadiusX="0.5" RadiusY="0.6"><GradientStop Color="#888A3A16" Offset="0"/><GradientStop Color="#008A3A16" Offset="1"/></RadialGradientBrush></Rectangle.Fill></Rectangle>
 <Canvas x:Name="Stars" IsHitTestVisible="False"/>
 <!-- Клетки (кликабельные) -->
                 <ItemsControl ItemsSource="{Binding Cells}">
                     <ItemsControl.ItemsPanel>
-                        <ItemsPanelTemplate><UniformGrid Columns="40" Rows="24"/></ItemsPanelTemplate>
+                        <ItemsPanelTemplate><UniformGrid Columns="51" Rows="24"/></ItemsPanelTemplate>
                     </ItemsControl.ItemsPanel>
                     <ItemsControl.ItemTemplate>
                         <DataTemplate>
@@ -74,9 +67,9 @@
 <Path Stretch="Fill" Stroke="{Binding Accent}" StrokeThickness="1.6" Data="M10,0 L13,9 L12,13 L17,18 L15,22 L20,28 L20,33 L16,34 L17,45 L14,48 L12,45 L8,45 L6,48 L3,45 L4,34 L0,33 L0,28 L5,22 L3,18 L8,13 L7,9 Z"><Path.Fill><LinearGradientBrush StartPoint="0,0" EndPoint="1,0"><GradientStop Color="#1E1B18" Offset="0"/><GradientStop Color="#8A7A5C" Offset="0.5"/><GradientStop Color="#1E1B18" Offset="1"/></LinearGradientBrush></Path.Fill></Path>
 <Path Stretch="Fill" Margin="6,7" Stroke="{Binding Accent}" StrokeThickness="2" Data="M5,0 L5,30 M0,9 L10,9 M1,18 L9,18 M0,27 L10,27"/>
 </Grid>
-                                    <Ellipse Margin="-8" Stroke="#FFE45C" StrokeThickness="2" StrokeDashArray="4 3" Visibility="{Binding IsSelected, Converter={StaticResource BoolToVis}}">
+                                    <Canvas><Ellipse Canvas.Left="{Binding RingLeft}" Canvas.Top="{Binding RingTop}" Width="56" Height="56" Stroke="#FFE45C" StrokeThickness="2" StrokeDashArray="4 3" Visibility="{Binding IsSelected, Converter={StaticResource BoolToVis}}">
 <Ellipse.Triggers><EventTrigger RoutedEvent="FrameworkElement.Loaded"><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetProperty="StrokeDashOffset" From="7" To="0" Duration="0:0:0.8" RepeatBehavior="Forever"/></Storyboard></BeginStoryboard></EventTrigger></Ellipse.Triggers>
-</Ellipse>
+</Ellipse></Canvas>
                                     <Canvas>
 <StackPanel Canvas.Left="{Binding HudLeft}" Canvas.Top="-30" Width="72">
 <Grid><ProgressBar Height="17" Maximum="{Binding MaxHull}" Value="{Binding Hull, Mode=OneWay}" Foreground="#3FA34D" Background="#CC101010" BorderBrush="#E8D9A0"/>
@@ -93,22 +86,30 @@
 <Border Background="#CC000000" Visibility="{Binding IsGameOver, Converter={StaticResource BoolToVis}}">
 <TextBlock Text="{Binding ResultText}" Style="{StaticResource Title}" FontSize="48" TextAlignment="Center" VerticalAlignment="Center"/></Border>
 </Grid></Viewbox>
-<DockPanel Grid.Row="2" LastChildFill="True">
-<StackPanel DockPanel.Dock="Right" VerticalAlignment="Center">
-<Button Content="ДАЛЬШЕ ▶ (Space)" Foreground="#FFF2C96D" Command="{Binding EndTurnCommand}" Style="{StaticResource BrassButton}" FontSize="24" Height="56" MinWidth="200" Margin="6" Focusable="False" />
-<StackPanel Orientation="Horizontal">
-<Button Content="НОВАЯ" Command="{Binding NewGameCommand}" Style="{StaticResource BrassButton}" FontSize="24" Height="56" Margin="6" Focusable="False" Width="120"/>
-<Button Content="ВЫХОД" Click="ExitButton_Click" Style="{StaticResource BrassButton}" FontSize="24" Height="56" Width="120" Focusable="False"/>
-</StackPanel></StackPanel>
-<StackPanel DockPanel.Dock="Left" VerticalAlignment="Center">
-<Button Content="ЛЕТЕТЬ (Enter)" Command="{Binding ConfirmMoveCommand}" Style="{StaticResource BrassButton}" FontSize="24" Height="56" MinWidth="200" Margin="6" Focusable="False" />
-<Button Content="РАЗВОРОТ" Command="{Binding EmergencyCommand}" Style="{StaticResource BrassButton}" FontSize="24" Height="56" MinWidth="200" Margin="6" Focusable="False" Visibility="{Binding IsStuck, Converter={StaticResource BoolToVis}}"/>
-</StackPanel>
-<Border HorizontalAlignment="Center" Padding="12,6" BorderThickness="1" CornerRadius="22"><Border.BorderBrush><LinearGradientBrush StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#AA4CC9F0" Offset="0"/><GradientStop Color="#224CC9F0" Offset="0.5"/><GradientStop Color="#88F2C96D" Offset="1"/></LinearGradientBrush></Border.BorderBrush><Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#DD142036" Offset="0"/><GradientStop Color="#EE080C16" Offset="1"/></LinearGradientBrush></Border.Background>
+<Border VerticalAlignment="Top" Margin="0,6,0,0" IsHitTestVisible="False" Opacity="0.85" HorizontalAlignment="Center" CornerRadius="18" Padding="36,4" Background="{StaticResource Panel}" BorderBrush="#554CC9F0" BorderThickness="1">
 <StackPanel>
-<ItemsControl ItemsSource="{Binding Weapons}"><ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" HorizontalAlignment="Center"/></ItemsPanelTemplate></ItemsControl.ItemsPanel><ItemsControl.ItemTemplate><DataTemplate><Border Width="110" Height="80" Margin="5" CornerRadius="14" Background="#AA0E1626" BorderBrush="{Binding ColorHex}" BorderThickness="2" Opacity="{Binding Opacity}"><StackPanel VerticalAlignment="Center"><TextBlock Text="{Binding Side}" Foreground="{Binding ColorHex}" FontSize="22" FontWeight="Bold" HorizontalAlignment="Center"/><StackPanel Orientation="Horizontal" HorizontalAlignment="Center"><Path Data="M0,10 L6,4 L26,4 L34,10 L26,16 L6,16 Z M0,4 L4,8 L4,12 L0,16 Z" Fill="{Binding ColorHex}" VerticalAlignment="Center" Margin="0,0,8,0"/><TextBlock Text="{Binding Damage}" Foreground="White" FontSize="28"/></StackPanel></StackPanel></Border></DataTemplate></ItemsControl.ItemTemplate></ItemsControl>
-<ItemsControl ItemsSource="{Binding Ships}"><ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Rows="1"/></ItemsPanelTemplate></ItemsControl.ItemsPanel><ItemsControl.ItemTemplate><DataTemplate><Button Command="{Binding DataContext.SelectShipCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" CommandParameter="{Binding}" Style="{StaticResource CardButton}" Focusable="False"><Border Width="132" Margin="4" Padding="8" BorderThickness="2" CornerRadius="14"><Border.Style><Style TargetType="Border"><Setter Property="Background" Value="{StaticResource Panel}"/><Setter Property="BorderBrush" Value="{Binding Accent}"/><Style.Triggers><DataTrigger Binding="{Binding IsSelected}" Value="True"><Setter Property="BorderBrush" Value="#FFF04A"/><Setter Property="Background" Value="#EE2B2A1C"/><Setter Property="Effect"><Setter.Value><DropShadowEffect Color="#FFE45C" BlurRadius="20" ShadowDepth="0"/></Setter.Value></Setter></DataTrigger><DataTrigger Binding="{Binding IsAlive}" Value="False"><Setter Property="Opacity" Value="0.25"/></DataTrigger></Style.Triggers></Style></Border.Style><StackPanel><TextBlock Text="{Binding Name}" Foreground="{Binding Accent}" FontSize="18" HorizontalAlignment="Center"/><TextBlock Text="{Binding Hull}" Foreground="White" FontSize="28" FontWeight="Bold" HorizontalAlignment="Center"/><ProgressBar Height="7" Margin="0,2,0,4" Maximum="{Binding MaxHull}" Value="{Binding Hull, Mode=OneWay}" Foreground="#4ADE80" Background="#33FFFFFF"/><TextBlock Text="{Binding ShieldText}" Foreground="#4CB8FF" FontSize="18" HorizontalAlignment="Center"/></StackPanel></Border></Button></DataTemplate></ItemsControl.ItemTemplate></ItemsControl>
+<StackPanel Orientation="Horizontal" HorizontalAlignment="Center"><TextBlock Text="{Binding TurnText}" Style="{StaticResource Title}" FontSize="24"/><TextBlock Text="{Binding PhaseText}" Style="{StaticResource Title}" FontSize="24" Margin="28,0,0,0"/></StackPanel>
+<TextBlock Text="{Binding Status}" Style="{StaticResource Body}" FontSize="22" HorizontalAlignment="Center"/>
 </StackPanel></Border>
-</DockPanel>
+<Border Grid.Row="1" Background="#F20C1220" BorderBrush="#664CC9F0" BorderThickness="0,2,0,0" Padding="8">
+<Viewbox StretchDirection="DownOnly">
+<StackPanel Orientation="Horizontal">
+<ItemsControl VerticalAlignment="Center" ItemsSource="{Binding LeftFleet}"><ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal"/></ItemsPanelTemplate></ItemsControl.ItemsPanel><ItemsControl.ItemTemplate><DataTemplate><Button Command="{Binding DataContext.SelectShipCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" CommandParameter="{Binding}" Style="{StaticResource CardButton}" Focusable="False"><Border Width="150" Height="134" Margin="3,0" Padding="8,6" BorderThickness="2" CornerRadius="14"><Border.Style><Style TargetType="Border"><Setter Property="Background" Value="{StaticResource Panel}"/><Setter Property="BorderBrush" Value="{Binding Accent}"/><Style.Triggers><DataTrigger Binding="{Binding IsSelected}" Value="True"><Setter Property="BorderBrush" Value="#FFF04A"/><Setter Property="Background" Value="#EE2B2A1C"/><Setter Property="Effect"><Setter.Value><DropShadowEffect Color="#FFE45C" BlurRadius="20" ShadowDepth="0"/></Setter.Value></Setter></DataTrigger><DataTrigger Binding="{Binding IsAlive}" Value="False"><Setter Property="Opacity" Value="0.25"/></DataTrigger></Style.Triggers></Style></Border.Style><StackPanel><TextBlock TextWrapping="Wrap" TextAlignment="Center" Text="{Binding Name}" Foreground="{Binding Accent}" FontSize="16" HorizontalAlignment="Center"/><TextBlock Text="{Binding Hull}" Foreground="White" FontSize="28" FontWeight="Bold" HorizontalAlignment="Center"/><ProgressBar Height="7" Margin="0,2,0,4" Maximum="{Binding MaxHull}" Value="{Binding Hull, Mode=OneWay}" Foreground="#4ADE80" Background="#33FFFFFF"/><TextBlock Text="{Binding ShieldText}" Foreground="#4CB8FF" FontSize="18" HorizontalAlignment="Center"/></StackPanel></Border></Button></DataTemplate></ItemsControl.ItemTemplate></ItemsControl>
+<StackPanel Margin="14,0" VerticalAlignment="Center">
+<Button Command="{Binding ConfirmMoveCommand}" Style="{StaticResource BrassButton}" FontSize="22" Width="150" Height="66" Margin="3" Focusable="False" ><TextBlock Text="ЛЕТЕТЬ&#x0a;Enter" TextAlignment="Center"/></Button>
+<Button Command="{Binding EmergencyCommand}" Style="{StaticResource BrassButton}" FontSize="22" Width="150" Height="62" Margin="3" Focusable="False" Visibility="{Binding IsStuck, Converter={StaticResource BoolToVis}}"><TextBlock Text="РАЗВОРОТ" TextAlignment="Center"/></Button>
+</StackPanel>
+<ItemsControl ItemsSource="{Binding Weapons}"><ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" HorizontalAlignment="Center"/></ItemsPanelTemplate></ItemsControl.ItemsPanel><ItemsControl.ItemTemplate><DataTemplate><Border Width="104" Height="134" Margin="5,0" CornerRadius="14" Background="#AA0E1626" BorderBrush="{Binding ColorHex}" BorderThickness="2" Opacity="{Binding Opacity}"><StackPanel VerticalAlignment="Center"><TextBlock Text="{Binding Side}" Foreground="{Binding ColorHex}" FontSize="22" FontWeight="Bold" HorizontalAlignment="Center"/><StackPanel Orientation="Horizontal" HorizontalAlignment="Center"><Path Data="M0,10 L6,4 L26,4 L34,10 L26,16 L6,16 Z M0,4 L4,8 L4,12 L0,16 Z" Fill="{Binding ColorHex}" VerticalAlignment="Center" Margin="0,0,8,0"/><TextBlock Text="{Binding Damage}" Foreground="White" FontSize="28"/></StackPanel></StackPanel></Border></DataTemplate></ItemsControl.ItemTemplate></ItemsControl>
+<StackPanel Margin="14,0" VerticalAlignment="Center">
+<Button Command="{Binding EndTurnCommand}" Style="{StaticResource BrassButton}" FontSize="22" Width="150" Height="128" Margin="3" Focusable="False" Foreground="#FFF2C96D"><TextBlock Text="ДАЛЬШЕ ▶&#x0a;Space" TextAlignment="Center"/></Button>
+</StackPanel>
+<ItemsControl VerticalAlignment="Center" ItemsSource="{Binding RightFleet}"><ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal"/></ItemsPanelTemplate></ItemsControl.ItemsPanel><ItemsControl.ItemTemplate><DataTemplate><Button Command="{Binding DataContext.SelectShipCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" CommandParameter="{Binding}" Style="{StaticResource CardButton}" Focusable="False"><Border Width="150" Height="134" Margin="3,0" Padding="8,6" BorderThickness="2" CornerRadius="14"><Border.Style><Style TargetType="Border"><Setter Property="Background" Value="{StaticResource Panel}"/><Setter Property="BorderBrush" Value="{Binding Accent}"/><Style.Triggers><DataTrigger Binding="{Binding IsSelected}" Value="True"><Setter Property="BorderBrush" Value="#FFF04A"/><Setter Property="Background" Value="#EE2B2A1C"/><Setter Property="Effect"><Setter.Value><DropShadowEffect Color="#FFE45C" BlurRadius="20" ShadowDepth="0"/></Setter.Value></Setter></DataTrigger><DataTrigger Binding="{Binding IsAlive}" Value="False"><Setter Property="Opacity" Value="0.25"/></DataTrigger></Style.Triggers></Style></Border.Style><StackPanel><TextBlock TextWrapping="Wrap" TextAlignment="Center" Text="{Binding Name}" Foreground="{Binding Accent}" FontSize="16" HorizontalAlignment="Center"/><TextBlock Text="{Binding Hull}" Foreground="White" FontSize="28" FontWeight="Bold" HorizontalAlignment="Center"/><ProgressBar Height="7" Margin="0,2,0,4" Maximum="{Binding MaxHull}" Value="{Binding Hull, Mode=OneWay}" Foreground="#4ADE80" Background="#33FFFFFF"/><TextBlock Text="{Binding ShieldText}" Foreground="#4CB8FF" FontSize="18" HorizontalAlignment="Center"/></StackPanel></Border></Button></DataTemplate></ItemsControl.ItemTemplate></ItemsControl>
+<StackPanel Margin="14,0,0,0" VerticalAlignment="Center">
+<Button Command="{Binding NewGameCommand}" Style="{StaticResource BrassButton}" FontSize="22" Width="110" Height="62" Margin="3" Focusable="False" ><TextBlock Text="НОВАЯ" TextAlignment="Center"/></Button>
+<Button Content="ВЫХОД" Click="ExitButton_Click" Style="{StaticResource BrassButton}" FontSize="22" Width="110" Height="62" Margin="3" Focusable="False"/>
+</StackPanel>
+</StackPanel>
+</Viewbox>
+</Border>
     </Grid>
 </rxui:ReactiveWindow>

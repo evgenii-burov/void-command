@@ -81,6 +81,8 @@ namespace VoidCommand.ViewModels
 
         public int Shield { get; private set; }
         public int MaxShield { get; private set; }
+        public double RingLeft => (IconWidth - 56) / 2;
+        public double RingTop => (IconHeight - 56) / 2;
         public double HudLeft => (IconWidth - 72) / 2;
         public int Owner { get; private set; }
         public bool IsFlagship { get; private set; }

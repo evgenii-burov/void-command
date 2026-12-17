@@ -18,11 +18,11 @@ namespace VoidCommand.Views
         void DrawStars()
         {
             var r = new System.Random(7);
-            for (int i = 0; i < 420; i++)
+            for (int i = 0; i < 540; i++)
             {
                 double d = r.NextDouble() < 0.05 ? 3.5 : 0.6 + r.NextDouble() * 1.4;
                 var star = new System.Windows.Shapes.Ellipse { Width = d, Height = d, Fill = System.Windows.Media.Brushes.White, Opacity = 0.25 + r.NextDouble() * 0.7 };
-                System.Windows.Controls.Canvas.SetLeft(star, r.NextDouble() * 1120);
+                System.Windows.Controls.Canvas.SetLeft(star, r.NextDouble() * 1428);
                 System.Windows.Controls.Canvas.SetTop(star, r.NextDouble() * 672);
                 Stars.Children.Add(star);
             }
