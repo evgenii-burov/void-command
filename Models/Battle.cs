@@ -232,7 +232,7 @@ namespace VoidCommand.Models
         }
 
         // ------------------------------------------------------------------
-        //  Огонь: активный корабль в любой момент: до, во время и после манёвра
+        //  Огонь: только до или после манёвра
         // ------------------------------------------------------------------
         static WeaponStatus Check(Ship s, Weapon w, Ship t)
         {
@@ -259,6 +259,7 @@ namespace VoidCommand.Models
         public WeaponStatus GetWeaponStatus(Ship s, Weapon w, Ship target)
         {
             if (IsFinished || s != ActiveShip) return WeaponStatus.NotYourTurn;
+            if (s.IsMoving) return WeaponStatus.Moving;
             if (w.Used) return WeaponStatus.Used;
             if (target == null || !target.IsAlive || target.Owner == s.Owner) return WeaponStatus.NoTarget;
             return Check(s, w, target);

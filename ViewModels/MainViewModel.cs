@@ -73,13 +73,13 @@ namespace VoidCommand.ViewModels
                 for (int x = 0; x < Battle.Width; x++)
                     Cells.Add(new CellViewModel(x, y));
 
-            _phaseText = this.WhenAnyValue(x => x.HasMoved, x => x.IsGameOver,
-                    (moved, over) => over ? "КОНЕЦ БОЯ" : (moved ? "ОГОНЬ" : "МАНЁВР И ОГОНЬ"))
+            _phaseText = this.WhenAnyValue(x => x.HasMoved, x => x.IsGameOver, x => x.IsBusy,
+                    (moved, over, busy) => over ? "КОНЕЦ БОЯ" : busy && _moving ? "МАНЁВР" : (moved ? "ОГОНЬ" : "МАНЁВР И ОГОНЬ"))
                 .ToProperty(this, x => x.PhaseText);
             var free = this.WhenAnyValue(x => x.IsBusy, x => x.IsGameOver, (b, g) => !b && !g);
             var canMove = this.WhenAnyValue(x => x.PendingOption, x => x.IsBusy, (o, b) => o != null && !b);
             SelectCellCommand = ReactiveCommand.Create<CellViewModel>(OnCellClicked);
-            SelectShipCommand = ReactiveCommand.CreateFromTask<ShipViewModel>(AttackAsync);
+            SelectShipCommand = ReactiveCommand.CreateFromTask<ShipViewModel>(AttackAsync, free);
             ConfirmMoveCommand = ReactiveCommand.CreateFromTask(ConfirmMoveAsync, canMove);
             CancelPlanCommand = ReactiveCommand.Create(() => { PendingOption = null; RefreshPlan(); }, canMove);
             EmergencyCommand = ReactiveCommand.Create(Emergency, this.WhenAnyValue(x => x.IsStuck));
@@ -141,9 +141,9 @@ namespace VoidCommand.ViewModels
             Aims.Clear();
             Sectors.Clear();
             var none = new List<(Ship Target, List<Weapon> Weapons, int Chance)>();
-            var now = IsGameOver ? none : _battle.TargetsFrom(s, s.X, s.Y, s.Heading);
+            var now = IsGameOver || _moving ? none : _battle.TargetsFrom(s, s.X, s.Y, s.Heading);
             var later = IsGameOver || p == null ? none : _battle.TargetsFrom(s, pos.X, pos.Y, pos.H);
-            if (!IsGameOver)
+            if (!IsGameOver && !_moving)
             {
                 AddSectors(s, s.X, s.Y, s.Heading, p == null ? 1.0 : 0.3);
                 if (p != null) AddSectors(s, pos.X, pos.Y, pos.H, 1.0);
@@ -201,6 +201,7 @@ namespace VoidCommand.ViewModels
         void OnCellClicked(CellViewModel c)
         {
             if (IsGameOver) { Reject("Бой окончен"); return; }
+            if (_moving) { Reject("Дождитесь конца манёвра"); return; }
             var at = _battle.AtCell(c.X, c.Y);
             if (at != null) { SelectShipCommand.Execute(Vm(at)).Subscribe(); return; }
             if (IsBusy) { Reject("Дождитесь конца действия"); return; }
@@ -216,10 +217,12 @@ namespace VoidCommand.ViewModels
         {
             var ship = _battle.ActiveShip;
             var vm = Vm(ship);
+            if (IsBusy) return;
             string error = _battle.BeginMove(ship, PendingOption);
             if (error != null) { Reject(error); return; }
 
             _moving = true; UpdateBusy();
+            Status = "Корабль выполняет манёвр";
             PendingOption = null; _options = new List<MoveOption>(); HasMoved = true;
             RefreshPlan();
             _sound.Move();
@@ -227,7 +230,7 @@ namespace VoidCommand.ViewModels
             {
                 vm.Heading = ship.Heading; vm.X = ship.X; vm.Y = ship.Y;
                 RefreshPlan();
-                await Task.Delay(350);   // есть время выстрелить на ходу
+                await Task.Delay(90);
             }
             _moving = false; UpdateBusy();
             if (IsGameOver) return;
@@ -240,6 +243,7 @@ namespace VoidCommand.ViewModels
         {
             var s = _battle.ActiveShip;
             var t = v.Model;
+            if (_moving) { Reject("Дождитесь конца манёвра"); return; }
             if (IsGameOver || _firing) { Reject(IsGameOver ? "Бой окончен" : "Орудия ещё стреляют"); return; }
             if (t.Owner == s.Owner || !t.IsAlive) { Reject($"Сейчас очередь корабля {s.Name}"); return; }
             var ready = s.Weapons.Where(w => _battle.GetWeaponStatus(s, w, t) == WeaponStatus.Ready).ToList();
@@ -250,7 +254,7 @@ namespace VoidCommand.ViewModels
             foreach (var w in ready)
             {
                 if (!t.IsAlive) break;
-                if (_battle.GetWeaponStatus(s, w, t) != WeaponStatus.Ready) continue;   // корабль мог уйти из сектора
+                if (_battle.GetWeaponStatus(s, w, t) != WeaponStatus.Ready) continue;
                 var r = _battle.Fire(s, w, t, _rng);
                 var beam = new BeamViewModel
                 {
